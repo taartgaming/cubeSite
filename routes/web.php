@@ -1,29 +1,45 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AdminMovesetController;
 use App\Http\Controllers\AdminSolveController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MovesetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SolveController;
-use App\Http\Controllers\AboutController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\MovesetController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 Route::get('/dashboard', function () {
+    $user = request()->user();
+    $solves = $user->solves()->get(['time_ms']);
+    $times = $solves->pluck('time_ms');
+    $eligible = [
+        'first-solve' => $solves->count() >= 1,
+        'ten-solves' => $solves->count() >= 10,
+        'fifty-solves' => $solves->count() >= 50,
+        'sub-60' => $times->contains(fn($time) => $time < 60_000),
+        'sub-30' => $times->contains(fn($time) => $time < 30_000),
+        'sub-20' => $times->contains(fn($time) => $time < 20_000),
+        'sub-15' => $times->contains(fn($time) => $time < 15_000),
+        'personal-best' => $times->isNotEmpty(),
+    ];
+    foreach ($eligible as $slug => $earned) {
+        if ($earned) {
+            $user->medals()->firstOrCreate(['slug' => $slug], ['earned_at' => now()]);
+        }
+    }
+    $medals = $user->medals()->orderByDesc('earned_at')->get();
+
     return view('dashboard', [
         'user' => request()->user(),
         'tab' => request()->string('tab', 'overview')->toString(),
+        'medals' => $medals,
     ]);
 })->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -41,7 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/movesets/{moveset}/edit', [MovesetController::class, 'edit'])
         ->name('dashboard.movesets.edit');
 });
-
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
@@ -65,11 +80,11 @@ Route::middleware(['auth', 'can:access-admin-or-creator'])->prefix('admin')->nam
 });
 Route::view('/login', 'auth.login')->name('login');
 
-
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::resource('/moveset', MovesetController::class)->only(['index', 'show']);
+Route::get('/trainer', [MovesetController::class, 'trainer'])->name('moveset.trainer');
+Route::view('/notation', 'notation')->name('notation');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-
 
 require __DIR__ . '/auth.php';

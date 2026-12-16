@@ -8,6 +8,10 @@
                     class="h-10 w-auto object-contain"
                     alt="Home Logo">
             </x-link>
+            <x-link class="transition-colors" href="{{ route('notation') }}"
+                    :active="request()->routeIs('notation')">
+                notation guide
+            </x-link>
             <x-link class="transition-colors" href="{{ route('contact')}}"
                     :active="request()->routeIs('contact')">contact
             </x-link>
@@ -18,6 +22,10 @@
             <x-link class="transition-colors" href="{{ route('moveset.index') }}"
                     :active="request()->routeIs('moveset.index', 'moveset.show')">
                 moveset
+            </x-link>
+            <x-link class="transition-colors" href="{{ route('moveset.trainer') }}"
+                    :active="request()->routeIs('moveset.trainer')">
+                trainer
             </x-link>
             <x-link class="transition-colors" href="{{ route('timer') }}"
                     :active="request()->routeIs('timer')">

@@ -53,7 +53,6 @@ class User extends Authenticatable
         }
     }
 
-
     public function solves(): HasMany
     {
         return $this->hasMany(Solve::class);
@@ -62,5 +61,10 @@ class User extends Authenticatable
     public function movesets(): HasMany
     {
         return $this->hasMany(Moveset::class);
+    }
+
+    public function medals(): HasMany
+    {
+        return $this->hasMany(UserMedal::class);
     }
 }

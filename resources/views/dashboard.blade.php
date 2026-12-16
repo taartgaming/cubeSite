@@ -35,6 +35,36 @@
         @endif
 
         @if ($activeTab === 'overview')
+            <section class="mb-6 rounded-lg border border-[#3A424C] bg-[#181C21] p-6">
+                <div class="flex items-end justify-between">
+                    <div>
+                        <p class="text-sm text-[#AEB6C1]">Account achievements</p>
+                        <h2 class="mt-1 text-2xl font-bold text-[#F5F6F2]">Medals</h2>
+                    </div>
+                    <span class="font-mono text-lg font-bold text-[#F4C430]">{{ $medals->count() }}/8</span>
+                </div>
+                @php
+                    $earnedSlugs = $medals->pluck('slug')->all();
+                    $medalItems = [
+                        'first-solve' => ['1', 'First solve'],
+                        'ten-solves' => ['10', '10 solves'],
+                        'fifty-solves' => ['50', '50 solves'],
+                        'sub-60' => ['60', 'Sub-60'],
+                        'sub-30' => ['30', 'Sub-30'],
+                        'sub-20' => ['20', 'Sub-20'],
+                        'sub-15' => ['15', 'Sub-15'],
+                        'personal-best' => ['PB', 'Personal best'],
+                    ];
+                @endphp
+                <div class="mt-5 grid grid-cols-4 gap-3 sm:grid-cols-8">
+                    @foreach ($medalItems as $slug => [$short, $label])
+                        <div class="text-center" title="{{ $label }}">
+                            <div class="mx-auto flex aspect-square max-w-16 items-center justify-center rounded-full border-2 {{ in_array($slug, $earnedSlugs, true) ? 'border-[#F4C430] bg-[#EF8B2C] text-[#101214] shadow-[3px_3px_0_rgba(244,196,48,0.25)]' : 'border-[#3A424C] bg-[#20262D] text-[#3A424C]' }} font-black">{{ $short }}</div>
+                            <p class="mt-2 text-xs {{ in_array($slug, $earnedSlugs, true) ? 'text-[#F5F6F2]' : 'text-[#3A424C]' }}">{{ $label }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
             <div class="grid gap-6 md:grid-cols-3">
                 <div
                     class="rounded-lg border border-[#3A424C] bg-[#181C21] p-6 shadow-[5px_5px_0_rgba(40,116,208,0.35)]">
