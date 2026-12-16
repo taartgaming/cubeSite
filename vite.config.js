@@ -1,9 +1,12 @@
-import { defineConfig } from 'vite';
+import {defineConfig} from 'vite';
 import laravel from 'laravel-vite-plugin';
 
 export default defineConfig({
     worker: {
         format: 'es',
+    },
+    optimizeDeps: {
+        exclude: ['cubing']
     },
     plugins: [
         laravel({
