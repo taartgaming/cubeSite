@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Solve;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,7 @@ class ProfileController extends Controller
         return view('dashboard', [
             'user' => $request->user(),
             'tab' => 'account',
+            'userSolves' => $request->user()->solves()->latest()->paginate(15)->withQueryString(),
         ]);
     }
 
@@ -36,6 +38,20 @@ class ProfileController extends Controller
         $request->user()->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    /**
+     * Delete one of the authenticated user's solves.
+     */
+    public function destroySolve(Request $request, Solve $solve): RedirectResponse
+    {
+        $user = $request->user();
+        $ownedSolve = $user->solves()->whereKey($solve->getKey())->firstOrFail();
+        $ownedSolve->delete();
+        $user->syncSolveMedals();
+        $user->tryCreator();
+
+        return Redirect::route('profile.edit')->with('status', 'solve-deleted');
     }
 
     /**

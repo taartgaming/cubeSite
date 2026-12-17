@@ -53,6 +53,49 @@ class User extends Authenticatable
         }
     }
 
+    /**
+     * Recalculate solve medals using accepted solves only.
+     *
+     * @return list<string>
+     */
+    public function syncSolveMedals(): array
+    {
+        $solves = $this->solves()->where('accepted', true)->get(['time_ms']);
+        $solveCount = $solves->count();
+        $times = $solves->pluck('time_ms');
+
+        $eligible = [
+            'first-solve' => $solveCount >= 1,
+            'ten-solves' => $solveCount >= 10,
+            'fifty-solves' => $solveCount >= 50,
+            'sub-60' => $times->contains(fn ($time) => $time < 60_000),
+            'sub-30' => $times->contains(fn ($time) => $time < 30_000),
+            'sub-20' => $times->contains(fn ($time) => $time < 20_000),
+            'sub-15' => $times->contains(fn ($time) => $time < 15_000),
+            'personal-best' => $times->isNotEmpty(),
+        ];
+
+        $earnedMedals = [];
+        foreach ($eligible as $slug => $isEligible) {
+            if (! $isEligible) {
+                $this->medals()->where('slug', $slug)->delete();
+
+                continue;
+            }
+
+            $medal = $this->medals()->firstOrCreate(
+                ['slug' => $slug],
+                ['earned_at' => now()],
+            );
+
+            if ($medal->wasRecentlyCreated) {
+                $earnedMedals[] = $slug;
+            }
+        }
+
+        return $earnedMedals;
+    }
+
     public function solves(): HasMany
     {
         return $this->hasMany(Solve::class);

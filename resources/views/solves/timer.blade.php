@@ -94,6 +94,13 @@
                     <button id="play-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#2874D0]">Play scramble</button>
                     <button id="speed-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#F4C430]">Speed: 1x</button>
                 </div>
+                <section aria-labelledby="session-times-heading" class="mb-5 w-full max-w-md rounded-xl border-2 border-[#2874D0] bg-[#181C21] p-4 text-left shadow-[4px_4px_0_#F4C430]">
+                    <div class="mb-3 border-b border-[#3A424C] pb-3">
+                        <h2 id="session-times-heading" class="text-sm font-black uppercase tracking-[0.15em] text-[#F4C430]">Session times</h2>
+                        <p class="mt-1 text-xs text-[#AEB6C1]">Your solves this session</p>
+                    </div>
+                    <div id="times-list" class="flex w-full flex-wrap gap-2"></div>
+                </section>
 
                 <details data-timer-dropdown class="group mb-5 w-full max-w-3xl rounded-lg border border-[#3A424C] bg-[#181C21] text-left">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold marker:hidden">
@@ -116,7 +123,6 @@
                     </div>
                 </details>
 
-                <div id="times-list" class="mt-2 flex max-w-4xl flex-wrap justify-center gap-2"></div>
             </section>
 
             <aside class="order-3 xl:order-3">

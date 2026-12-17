@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Solve;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class SolveController extends Controller
@@ -30,7 +29,7 @@ class SolveController extends Controller
             ? (int) round($personalTimes->avg())
             : null;
 
-        $earnedMedals = $this->syncMedals($user);
+        $user->syncSolveMedals();
         $medals = $user->medals()
             ->orderByDesc('earned_at')
             ->get();
@@ -53,48 +52,11 @@ class SolveController extends Controller
         $user = $request->user();
         $solve = $user->solves()->create($validated);
 
-        $earnedMedals = $this->syncMedals($user);
+        $earnedMedals = $user->syncSolveMedals();
 
         return response()->json([
             'message' => 'Solve saved successfully!',
             'earned_medals' => $earnedMedals,
         ]);
-    }
-
-    private function syncMedals(User $user): array
-    {
-        $solves = $user->solves()->get(['time_ms', 'created_at']);
-        $solveCount = $solves->count();
-        $times = $solves->pluck('time_ms');
-        $best = $times->min();
-
-        $eligible = [
-            'first-solve' => $solveCount >= 1,
-            'ten-solves' => $solveCount >= 10,
-            'fifty-solves' => $solveCount >= 50,
-            'sub-60' => $times->contains(fn ($time) => $time < 60_000),
-            'sub-30' => $times->contains(fn ($time) => $time < 30_000),
-            'sub-20' => $times->contains(fn ($time) => $time < 20_000),
-            'sub-15' => $times->contains(fn ($time) => $time < 15_000),
-            'personal-best' => $best !== null,
-        ];
-
-        $earnedMedals = [];
-        foreach ($eligible as $slug => $earned) {
-            if (! $earned) {
-                continue;
-            }
-
-            $medal = $user->medals()->firstOrCreate(
-                ['slug' => $slug],
-                ['earned_at' => now()],
-            );
-
-            if ($medal->wasRecentlyCreated) {
-                $earnedMedals[] = $slug;
-            }
-        }
-
-        return $earnedMedals;
     }
 }

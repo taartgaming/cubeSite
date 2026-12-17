@@ -18,7 +18,9 @@ class AdminSolveController extends Controller
 
         $solve->accepted = true;
         $solve->save();
+        $solve->user->syncSolveMedals();
         $solve->user->tryCreator();
+
         return back()->with('status', 'Solve accepted successfully.');
     }
 
@@ -26,6 +28,7 @@ class AdminSolveController extends Controller
     {
         $solve->accepted = false;
         $solve->save();
+        $solve->user->syncSolveMedals();
         $solve->user->tryCreator();
 
         return back()->with('status', 'Solve rejected successfully.');
@@ -42,6 +45,7 @@ class AdminSolveController extends Controller
             'time_ms' => $request->time_ms,
             'scramble' => $request->scramble,
         ]);
+        $solve->user->syncSolveMedals();
 
         return back()->with('status', 'Solve updated successfully.');
     }
@@ -55,7 +59,9 @@ class AdminSolveController extends Controller
     {
         $user = $solve->user;
         $solve->delete();
+        $user->syncSolveMedals();
         $user->tryCreator();
+
         return back()->with('status', 'Solve removed.');
     }
 }

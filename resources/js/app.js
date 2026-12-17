@@ -389,9 +389,10 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById("session-best").innerText = valid.length ? formatTime(Math.min(...valid)) : '-';
             document.getElementById("session-average").innerText = formatTime(sessionAverage(sessionTimes));
             if (timesList) {
-                timesList.innerHTML = sessionTimes.map((time, index) =>
-                    `<span class="rounded border border-[#3A424C] bg-[#181C21] px-3 py-2 font-mono text-sm">${index + 1}. ${time === null ? 'DNF' : formatTime(time)}</span>`
-                ).join('');
+                timesList.innerHTML = sessionTimes.map((time, index) => {
+                    const timeColor = time === null ? 'border-[#D62839] text-[#D62839]' : 'border-[#F4C430] text-[#F4C430]';
+                    return `<span class="min-w-[5rem] rounded-md border-2 ${timeColor} bg-[#20262D] px-3 py-2 text-center font-mono text-sm font-bold shadow-[2px_2px_0_#2874D0]">${index + 1}. ${time === null ? 'DNF' : formatTime(time)}</span>`;
+                }).join('');
             }
             if (historyList) {
                 historyList.innerHTML = sessionTimes.length

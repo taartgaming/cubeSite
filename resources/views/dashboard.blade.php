@@ -31,7 +31,15 @@
 
         @if (session('status'))
             <div
-                class="mb-6 rounded border border-[#2874D0] bg-[#2874D0]/15 p-4 text-[#F5F6F2]">{{ session('status') === 'verification-link-sent' ? 'A new verification link has been sent to your email address.' : session('status') }}</div>
+                class="mb-6 rounded border border-[#2874D0] bg-[#2874D0]/15 p-4 text-[#F5F6F2]">
+                @if (session('status') === 'verification-link-sent')
+                    A new verification link has been sent to your email address.
+                @elseif (session('status') === 'solve-deleted')
+                    Your saved solve has been deleted.
+                @else
+                    {{ session('status') }}
+                @endif
+            </div>
         @endif
 
         @if ($activeTab === 'overview')
@@ -159,6 +167,56 @@
                     </form>
                 </section>
             </div>
+
+            <section class="mt-6 rounded-lg border border-[#3A424C] bg-[#181C21] p-6 shadow-[5px_5px_0_rgba(40,116,208,0.35)]">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-sm text-[#AEB6C1]">Only visible to you</p>
+                        <h2 class="mt-1 text-2xl font-bold text-[#F5F6F2]">My saved solves</h2>
+                    </div>
+                    <span class="font-mono text-sm font-bold text-[#F4C430]">{{ $userSolves->total() }} total</span>
+                </div>
+
+                @if ($userSolves->isEmpty())
+                    <p class="mt-5 rounded border border-[#3A424C] bg-[#20262D] p-4 text-sm text-[#AEB6C1]">
+                        You have no saved solves yet.
+                    </p>
+                @else
+                    <div class="mt-5 space-y-3">
+                        @foreach ($userSolves as $solve)
+                            <article class="flex flex-col gap-4 rounded-lg border border-[#3A424C] bg-[#20262D] p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <span class="font-mono text-lg font-bold text-[#F4C430]">{{ number_format($solve->time_ms / 1000, 2) }}s</span>
+                                        @if ($solve->accepted)
+                                            <span class="rounded-full bg-[#2874D0] px-2 py-1 text-xs font-semibold text-[#F5F6F2]">Accepted</span>
+                                        @else
+                                            <span class="rounded-full bg-[#F4C430] px-2 py-1 text-xs font-semibold text-[#101214]">Pending</span>
+                                        @endif
+                                        <time class="text-xs text-[#AEB6C1]" datetime="{{ $solve->created_at->toIso8601String() }}">
+                                            {{ $solve->created_at->format('M j, Y H:i') }}
+                                        </time>
+                                    </div>
+                                    <p class="mt-3 break-all font-mono text-xs leading-relaxed text-[#AEB6C1]">{{ $solve->scramble }}</p>
+                                </div>
+                                <form method="POST" action="{{ route('profile.solves.destroy', $solve) }}" onsubmit="return confirm('Delete this saved solve? This cannot be undone.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full rounded border border-[#D62839] px-4 py-2 text-sm font-bold text-[#D62839] transition-colors hover:bg-[#D62839] hover:text-[#F5F6F2] sm:w-auto">
+                                        Delete
+                                    </button>
+                                </form>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if ($userSolves->hasPages())
+                        <div class="mt-6">
+                            {{ $userSolves->links() }}
+                        </div>
+                    @endif
+                @endif
+            </section>
         @endif
     </div>
 </x-layout>

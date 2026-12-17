@@ -37,6 +37,7 @@ class AdminUserController extends Controller
         abort_if($user->is(auth()->user()), 422, 'You cannot change your own runs here.');
 
         $user->solves()->where('accepted', true)->update(['accepted' => false]);
+        $user->syncSolveMedals();
         $user->tryCreator();
 
         return back()->with('status', "All accepted runs belonging to {$user->name} were unaccepted.");

@@ -13,29 +13,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', function () {
     $user = request()->user();
-    $solves = $user->solves()->get(['time_ms']);
-    $times = $solves->pluck('time_ms');
-    $eligible = [
-        'first-solve' => $solves->count() >= 1,
-        'ten-solves' => $solves->count() >= 10,
-        'fifty-solves' => $solves->count() >= 50,
-        'sub-60' => $times->contains(fn($time) => $time < 60_000),
-        'sub-30' => $times->contains(fn($time) => $time < 30_000),
-        'sub-20' => $times->contains(fn($time) => $time < 20_000),
-        'sub-15' => $times->contains(fn($time) => $time < 15_000),
-        'personal-best' => $times->isNotEmpty(),
-    ];
-    foreach ($eligible as $slug => $earned) {
-        if ($earned) {
-            $user->medals()->firstOrCreate(['slug' => $slug], ['earned_at' => now()]);
-        }
-    }
+    $tab = request()->string('tab', 'overview')->toString();
+    $user->syncSolveMedals();
     $medals = $user->medals()->orderByDesc('earned_at')->get();
 
     return view('dashboard', [
         'user' => request()->user(),
-        'tab' => request()->string('tab', 'overview')->toString(),
+        'tab' => $tab,
         'medals' => $medals,
+        'userSolves' => $tab === 'account' ? $user->solves()->latest()->paginate(15)->withQueryString() : null,
     ]);
 })->middleware('auth')->name('dashboard');
 
@@ -43,6 +29,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/solves/{solve}', [ProfileController::class, 'destroySolve'])->name('profile.solves.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/timer', [SolveController::class, 'index'])->name('timer');
     Route::post('/solves', [SolveController::class, 'store'])->name('solves.store');

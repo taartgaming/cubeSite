@@ -12,6 +12,67 @@ test('profile page is displayed', function () {
     $response->assertOk();
 });
 
+test('profile lists only the authenticated users solves', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $ownSolve = $user->solves()->create([
+        'scramble' => "R U R' U'",
+        'time_ms' => 12000,
+    ]);
+    $otherSolve = $otherUser->solves()->create([
+        'scramble' => "F U F' U'",
+        'time_ms' => 15000,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get('/profile');
+
+    $response
+        ->assertOk()
+        ->assertSee($ownSolve->scramble)
+        ->assertDontSee($otherSolve->scramble);
+
+    $this->get('/dashboard?tab=account')
+        ->assertOk()
+        ->assertSee($ownSolve->scramble)
+        ->assertDontSee($otherSolve->scramble);
+});
+
+test('user can delete their own solve', function () {
+    $user = User::factory()->create();
+    $solve = $user->solves()->create([
+        'scramble' => "R U R' U'",
+        'time_ms' => 12000,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->delete(route('profile.solves.destroy', $solve));
+
+    $response
+        ->assertRedirect('/profile')
+        ->assertSessionHas('status', 'solve-deleted');
+
+    $this->assertDatabaseMissing('solves', ['id' => $solve->id]);
+});
+
+test('user cannot delete another users solve', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $otherSolve = $otherUser->solves()->create([
+        'scramble' => "F U F' U'",
+        'time_ms' => 15000,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->delete(route('profile.solves.destroy', $otherSolve));
+
+    $response->assertNotFound();
+    $this->assertDatabaseHas('solves', ['id' => $otherSolve->id]);
+});
+
 test('profile information can be updated', function () {
     $user = User::factory()->create();
 
