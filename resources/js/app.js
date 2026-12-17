@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let startTime, timerInterval;
         let isRunning = false;
         let isSpacebarDown = false;
+        let isPointerDown = false;
         let finalTimeMs = 0;
         let sessionTimes = [];
         let sessionSize = 1;
@@ -81,12 +82,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const playScramble = document.getElementById('play-scramble');
         const speedScramble = document.getElementById('speed-scramble');
         const solveStatus = document.getElementById('solve-status');
+        const timerTouchControl = document.getElementById('timer-touch-control');
+        const timerPanel = timerTouchControl?.parentElement;
         const solutionDisplay = document.getElementById('solution-display');
         const copySolution = document.getElementById('copy-solution');
         const playSolution = document.getElementById('play-solution');
         const cfopStages = document.getElementById('cfop-stages');
         let scrambleSpeed = 1;
         let currentSolution = "";
+
+        document.querySelectorAll('[data-timer-dropdown]').forEach((dropdown) => {
+            dropdown.open = window.matchMedia('(min-width: 1280px)').matches;
+        });
 
         playScramble?.addEventListener('click', () => {
             if (!scramblePlayer) return;
@@ -260,9 +267,67 @@ document.addEventListener('DOMContentLoaded', () => {
             timerDisplay.innerText = (ms / 1000).toFixed(2);
         }
 
+        function startTimer() {
+            isRunning = true;
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                updateDisplay(Date.now() - startTime);
+            }, 10);
+        }
+
+        function toggleTimerFromTap() {
+            if (isRunning) {
+                stopTimer();
+            } else if (currentScramble && !isSpacebarDown && (!saveBtn || saveBtn.classList.contains('hidden'))) {
+                startTimer();
+            }
+        }
+
+        function isInteractiveTimerTarget(target) {
+            return !(target instanceof Element) || Boolean(target.closest('button, a, input, select, textarea, summary, twisty-player, [contenteditable="true"]'));
+        }
+
+        function updateTimerReadyState() {
+            const isReady = isSpacebarDown || isPointerDown;
+            timerDisplay.classList.toggle("text-[#F4C430]", isReady);
+            timerTouchControl?.classList.toggle('bg-[#F4C430]/10', isReady);
+            timerTouchControl?.classList.toggle('ring-2', isReady);
+            timerTouchControl?.classList.toggle('ring-[#F4C430]', isReady);
+        }
+
+        timerPanel?.addEventListener('pointerdown', (event) => {
+            if (!isInteractiveTimerTarget(event.target)) {
+                isPointerDown = true;
+                updateTimerReadyState();
+            }
+        });
+
+        function clearPointerReadyState() {
+            if (!isPointerDown) return;
+            isPointerDown = false;
+            updateTimerReadyState();
+        }
+
+        window.addEventListener('pointerup', clearPointerReadyState);
+        window.addEventListener('pointercancel', clearPointerReadyState);
+        window.addEventListener('blur', clearPointerReadyState);
+
+        timerPanel?.addEventListener('click', (event) => {
+            if (isInteractiveTimerTarget(event.target)) return;
+
+            toggleTimerFromTap();
+        });
+
+        timerTouchControl?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.repeat) {
+                event.preventDefault();
+                toggleTimerFromTap();
+            }
+        });
 
         document.addEventListener("keydown", (e) => {
             if (e.code === "Space") {
+                if (isInteractiveTimerTarget(e.target)) return;
 
                 e.preventDefault();
 
@@ -270,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     stopTimer();
                 } else if (currentScramble && !isSpacebarDown && (!saveBtn || saveBtn.classList.contains('hidden'))) {
                     isSpacebarDown = true;
-                    timerDisplay.classList.add("text-[#F4C430]");
+                    updateTimerReadyState();
 
                     updateDisplay(0);
                 }
@@ -282,14 +347,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener("keyup", (e) => {
             if (e.code === "Space" && isSpacebarDown && !isRunning) {
                 isSpacebarDown = false;
-                timerDisplay.classList.remove("text-[#F4C430]");
+                updateTimerReadyState();
 
-                isRunning = true;
-                startTime = Date.now();
-
-                timerInterval = setInterval(() => {
-                    updateDisplay(Date.now() - startTime);
-                }, 10);
+                startTimer();
             }
         });
 

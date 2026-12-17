@@ -1,7 +1,15 @@
 <x-layout title="timer">
     <div class="min-h-[calc(100vh-5rem)] w-full bg-[#101214] px-4 py-6 text-[#F5F6F2] sm:px-6 lg:px-8">
-        <div class="mx-auto grid max-w-[2200px] items-start gap-6 xl:grid-cols-[18rem_minmax(28rem,1fr)_18rem]">
-            <aside class="space-y-4">
+        <div class="mx-auto grid max-w-[2200px] items-start gap-4 sm:gap-6 xl:grid-cols-[18rem_minmax(28rem,1fr)_18rem]">
+            <aside class="order-2 xl:order-1">
+                <details data-timer-dropdown class="group">
+                    <summary class="mb-3 flex cursor-pointer list-none items-center justify-between rounded-lg border border-[#3A424C] bg-[#181C21] px-5 py-4 font-bold text-[#F5F6F2] marker:hidden">
+                        Session, stats & records
+                        <svg class="h-5 w-5 text-[#2874D0] transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                        </svg>
+                    </summary>
+                    <div class="space-y-4">
                 <section class="rounded-lg border border-[#3A424C] bg-[#181C21] p-5">
                     <p class="text-xs uppercase tracking-[0.2em] text-[#AEB6C1]">Session</p>
                     <div class="mt-4 grid grid-cols-2 gap-2">
@@ -55,9 +63,11 @@
                         @endforeach
                     </div>
                 </section>
+                    </div>
+                </details>
             </aside>
 
-            <section class="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center">
+            <section class="order-1 flex min-h-[calc(100svh-8rem)] flex-col items-center justify-center text-center xl:order-2">
                 <div class="mb-6 w-full max-w-4xl">
                     <div class="mb-3 flex items-center justify-between gap-3">
                         <h2 class="text-sm uppercase tracking-widest text-[#AEB6C1]">Scramble</h2>
@@ -67,42 +77,57 @@
                     <button id="retry-scramble" type="button" class="mt-3 hidden rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#2874D0]">Try again</button>
                 </div>
 
-                <twisty-player id="scramble-player" class="h-44 w-full max-w-xs" puzzle="3x3x3" experimental-setup-anchor="start" hint-facelets="none" background="none" control-panel="none" tempo-scale="1"></twisty-player>
-                <div class="mb-4 flex items-center gap-2">
-                    <button id="play-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#2874D0]">Play scramble</button>
-                    <button id="speed-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#F4C430]">Speed: 1x</button>
+                <div id="timer-touch-control" role="button" tabindex="0" aria-label="Tap to start or stop the timer" class="cursor-pointer select-none touch-manipulation rounded-lg px-4 py-2 outline-none transition-colors hover:bg-[#181C21] focus-visible:ring-2 focus-visible:ring-[#2874D0]">
+                    <h1 id="timer-display" class="text-7xl font-mono font-bold transition-colors duration-200 sm:text-8xl md:text-[11rem]">0.00</h1>
+                    <p class="mt-3 text-sm text-[#AEB6C1]">Tap anywhere in this panel to start or stop · Hold <kbd class="rounded border border-[#3A424C] bg-[#20262D] px-2 py-1">Space</kbd> to ready, release to start</p>
                 </div>
 
-                <section class="mb-5 w-full max-w-3xl rounded-lg border border-[#3A424C] bg-[#181C21] px-5 py-4 text-left">
-                    <div class="mb-3 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs uppercase tracking-[0.2em] text-[#AEB6C1]">Computer solution</p>
-                            <p id="solve-status" class="mt-1 text-xs text-[#2874D0]">Waiting for scramble</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <button id="play-solution" type="button" class="rounded border border-[#3A424C] px-3 py-2 text-xs font-bold hover:border-[#2874D0]">Play solution</button>
-                            <button id="copy-solution" type="button" class="rounded border border-[#3A424C] px-3 py-2 text-xs font-bold hover:border-[#F4C430]">Copy</button>
-                        </div>
-                    </div>
-                    <p id="solution-display" class="min-h-8 break-words font-mono text-lg font-bold leading-relaxed text-[#F5F6F2]">Calculating solution...</p>
-                    <div id="cfop-stages" class="mt-3"></div>
-                    <p class="mt-2 text-xs text-[#AEB6C1]">CFOP stages are detected from cube state changes where possible.</p>
-                </section>
-
-                <h1 id="timer-display" class="text-8xl font-mono font-bold transition-colors duration-200 md:text-[11rem]">0.00</h1>
-                <p class="mt-4 text-sm text-[#AEB6C1]">Hold <kbd class="rounded border border-[#3A424C] bg-[#20262D] px-2 py-1">Space</kbd> to ready · release to start · press any key to stop</p>
-
-                <div id="action-area" class="mt-6 flex h-16 items-center justify-center gap-3">
+                <div id="action-area" class="mt-4 flex min-h-16 items-center justify-center gap-3">
                     <button id="save-btn" class="hidden rounded-lg border-2 border-[#F5F6F2] bg-[#2874D0] px-8 py-3 font-bold shadow-[3px_3px_0_#F4C430]">Save solve</button>
                     <button id="plus-two-btn" class="hidden rounded border border-[#3A424C] px-4 py-3 font-bold hover:border-[#F4C430]">+2</button>
                     <button id="dnf-btn" class="hidden rounded border border-[#3A424C] px-4 py-3 font-bold hover:border-[#D62839]">DNF</button>
                     <p id="save-status" class="hidden text-lg font-semibold text-[#2874D0]"></p>
                 </div>
 
+                <twisty-player id="scramble-player" class="h-44 w-full max-w-xs" puzzle="3x3x3" experimental-setup-anchor="start" hint-facelets="none" background="none" control-panel="none" tempo-scale="1"></twisty-player>
+                <div class="mb-4 flex items-center gap-2">
+                    <button id="play-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#2874D0]">Play scramble</button>
+                    <button id="speed-scramble" type="button" class="rounded border border-[#3A424C] bg-[#181C21] px-4 py-2 text-sm font-bold hover:border-[#F4C430]">Speed: 1x</button>
+                </div>
+
+                <details data-timer-dropdown class="group mb-5 w-full max-w-3xl rounded-lg border border-[#3A424C] bg-[#181C21] text-left">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold marker:hidden">
+                        <span>
+                            <span class="block text-xs uppercase tracking-[0.2em] text-[#AEB6C1]">Computer solution</span>
+                            <span id="solve-status" class="mt-1 block text-xs text-[#2874D0]">Waiting for scramble</span>
+                        </span>
+                        <svg class="h-5 w-5 shrink-0 text-[#2874D0] transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                        </svg>
+                    </summary>
+                    <div class="border-t border-[#3A424C] px-5 py-4">
+                        <div class="mb-3 flex justify-end gap-2">
+                            <button id="play-solution" type="button" class="rounded border border-[#3A424C] px-3 py-2 text-xs font-bold hover:border-[#2874D0]">Play solution</button>
+                            <button id="copy-solution" type="button" class="rounded border border-[#3A424C] px-3 py-2 text-xs font-bold hover:border-[#F4C430]">Copy</button>
+                        </div>
+                        <p id="solution-display" class="min-h-8 break-words font-mono text-lg font-bold leading-relaxed text-[#F5F6F2]">Calculating solution...</p>
+                        <div id="cfop-stages" class="mt-3"></div>
+                        <p class="mt-2 text-xs text-[#AEB6C1]">CFOP stages are detected from cube state changes where possible.</p>
+                    </div>
+                </details>
+
                 <div id="times-list" class="mt-2 flex max-w-4xl flex-wrap justify-center gap-2"></div>
             </section>
 
-            <aside class="space-y-4">
+            <aside class="order-3 xl:order-3">
+                <details data-timer-dropdown class="group">
+                    <summary class="mb-3 flex cursor-pointer list-none items-center justify-between rounded-lg border border-[#3A424C] bg-[#181C21] px-5 py-4 font-bold text-[#F5F6F2] marker:hidden">
+                        Leaderboard & history
+                        <svg class="h-5 w-5 text-[#2874D0] transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                        </svg>
+                    </summary>
+                    <div class="space-y-4">
                 <section class="rounded-lg border border-[#3A424C] bg-[#181C21] p-5">
                     <div class="flex items-end justify-between border-b border-[#3A424C] pb-4">
                         <div><p class="text-xs uppercase tracking-[0.2em] text-[#AEB6C1]">Accepted</p><h2 class="text-xl font-black">Leaderboard</h2></div>
@@ -123,6 +148,8 @@
                     <div class="mb-3 flex items-center justify-between"><p class="text-xs uppercase tracking-[0.2em] text-[#AEB6C1]">History</p><button id="clear-session" class="text-xs text-[#D62839]">Clear</button></div>
                     <div id="history-list" class="max-h-72 space-y-2 overflow-y-auto"></div>
                 </section>
+                    </div>
+                </details>
             </aside>
         </div>
     </div>
